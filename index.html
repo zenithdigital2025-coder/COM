@@ -142,6 +142,111 @@ main{padding:34px clamp(18px,4vw,54px);max-width:1400px;width:100%;margin:auto}
 .confetti{position:fixed;width:10px;height:10px;top:-10px;z-index:99;pointer-events:none;border-radius:2px;animation:confettiFall linear forwards}
 @keyframes confettiFall{to{transform:translateY(105vh) rotate(720deg);opacity:0}}
 
+/* Schéma communication spécifique */
+.schema-wrap{background:#0d1629;border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0;overflow-x:auto;display:flex;justify-content:center}
+.schema-img{display:block;width:100%;max-width:750px;height:auto;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,0.4)}
+.schema-caption{text-align:center;color:var(--muted);font-size:12px;margin-top:10px;font-style:italic}
+
+/* JEU : Schéma Mystère */
+.schema-game-container{
+  position:relative;
+  max-width:750px;
+  margin:20px auto;
+  border-radius:12px;
+  overflow:hidden;
+  background:#000;
+}
+.schema-game-img{
+  width:100%;
+  display:block;
+  filter:blur(12px) brightness(0.4);
+  transition:filter 0.8s ease;
+}
+.schema-game-container.solved .schema-game-img{
+  filter:blur(0) brightness(1);
+}
+.hotspot{
+  position:absolute;
+  border:2px dashed rgba(124,156,255,0.4);
+  border-radius:8px;
+  cursor:pointer;
+  transition:all 0.3s;
+  background:rgba(124,156,255,0.1);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.hotspot:hover{
+  background:rgba(124,156,255,0.3);
+  border-color:var(--accent);
+}
+.hotspot.correct{
+  border:2px solid transparent;
+  background:transparent;
+  cursor:default;
+  pointer-events:none;
+}
+.hotspot.correct::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border:2px solid var(--green);
+  border-radius:8px;
+  animation:fadeIn 0.3s, pulseOk 0.6s;
+}
+.hotspot.wrong{
+  animation:shake 0.4s ease;
+  border-color:var(--red);
+  background:rgba(255,123,134,0.2);
+}
+.game-label-pool{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  justify-content:center;
+  margin-top:15px;
+  min-height:50px;
+}
+.game-label{
+  background:#253555;
+  color:#edf3ff;
+  padding:8px 16px;
+  border-radius:8px;
+  font-weight:600;
+  font-size:14px;
+  cursor:pointer;
+  transition:.2s;
+  border:1px solid #3a4d72;
+  user-select:none;
+}
+.game-label:hover{
+  background:var(--accent);
+  color:white;
+  transform:translateY(-2px);
+  box-shadow:0 4px 12px rgba(124,156,255,0.4);
+}
+.game-label.selected{
+  background:var(--accent2);
+  border-color:#c4b3ff;
+  box-shadow:0 0 0 3px rgba(155,131,255,0.4);
+  transform:scale(1.05);
+}
+.game-label.placed{
+  display:none;
+}
+.game-success-msg{
+  text-align:center;
+  color:var(--green);
+  font-weight:700;
+  font-size:18px;
+  margin-top:15px;
+  display:none;
+  animation:fadeSlide 0.5s;
+}
+.game-success-msg.show{
+  display:block;
+}
+
 @media(max-width:760px){.app{grid-template-columns:1fr}aside{padding:13px 16px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0}.nav{display:flex;overflow:auto;gap:5px}.navlabel,.side-note{display:none}.nav button{white-space:nowrap;width:auto}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}main{padding-top:24px}}
 @media print{body{background:white;color:#111}.app{display:block}aside,.actions,.back,.toolbar,.footer,.btn,.quiz-controls,.card-quiz,.quiz-nav,.btn-aide,.btn-super-aide,.synonym-panel,.toast{display:none!important}main{padding:0}.panel,.day-card,.quiz-step{background:white;color:#111;border:0}.lesson-content p,.lesson-content li{color:#222}.lesson-content h3{color:#222}}
 </style>
@@ -175,6 +280,45 @@ main{padding:34px clamp(18px,4vw,54px);max-width:1400px;width:100%;margin:auto}
     <div class="panel">
       <div class="lesson-head"><div><div class="eyebrow" id="lessonEyebrow">JOUR 1</div><h2 id="lessonTitle"></h2><div class="lesson-meta" id="lessonMeta"></div></div><div class="actions"><button class="btn" id="summaryToggle" onclick="toggleSummary()" aria-pressed="false">Résumé : désactivé</button><button class="btn" onclick="editCurrent()">✎ Modifier</button><button class="btn" onclick="window.print()">Imprimer</button></div></div>
       <div class="lesson-content" id="lessonContent"></div>
+    </div>
+  </section>
+
+  <section id="gameView" class="hidden">
+    <button class="back" onclick="showHome()">← Retour aux fiches</button>
+    <div class="panel">
+      <div class="eyebrow">JEU INTERACTIF</div>
+      <h2 style="margin:4px 0 10px;font-size:27px">Le Schéma Mystère</h2>
+      <p style="color:var(--muted);margin-bottom:20px">Sélectionne une étiquette ci-dessous, puis clique sur la zone correspondante sur l'image floutée pour la placer au bon endroit.</p>
+      
+      <div class="schema-game-container" id="schemaGameContainer">
+        <!-- Image de fond (floutée au départ) -->
+        <img src="shema.jpg" class="schema-game-img" alt="Schéma de communication" id="schemaGameImg">
+        
+        <!-- Zones cliquables (Hotspots) : coordonnées en % pour être responsives -->
+        <!-- Emetteur -->
+        <div class="hotspot" data-id="emetteur" style="top:42%;left:2%;width:20%;height:25%"></div>
+        <!-- Message -->
+        <div class="hotspot" data-id="message" style="top:42%;left:28%;width:40%;height:25%"></div>
+        <!-- Canal -->
+        <div class="hotspot" data-id="canal" style="top:44%;left:60%;width:14%;height:20%"></div>
+        <!-- Récepteur -->
+        <div class="hotspot" data-id="recepteur" style="top:42%;left:82%;width:16%;height:25%"></div>
+        <!-- Feedback -->
+        <div class="hotspot" data-id="feedback" style="top:68%;left:44%;width:28%;height:12%"></div>
+        <!-- Rétroaction -->
+        <div class="hotspot" data-id="retroaction" style="top:82%;left:8%;width:84%;height:12%"></div>
+      </div>
+
+      <div class="game-label-pool" id="gameLabelPool">
+        <div class="game-label" data-target="emetteur">Émetteur = Source</div>
+        <div class="game-label" data-target="recepteur">Récepteur = Destinataire</div>
+        <div class="game-label" data-target="message">Message Codé</div>
+        <div class="game-label" data-target="canal">Canal</div>
+        <div class="game-label" data-target="feedback">Feed-back</div>
+        <div class="game-label" data-target="retroaction">Rétroaction</div>
+      </div>
+
+      <div class="game-success-msg" id="gameSuccessMsg">🎉 Bravo ! Tu as reconstitué le schéma de Shannon !</div>
     </div>
   </section>
 
@@ -360,22 +504,15 @@ function soundToggle() {
   playSoftNote({ freq: 1320, type: 'sine', duration: 0.1, volume: 0.018, delay: 0.03, attack: 0.03, release: 0.3, filterFreq: 2400 });
 }
 
-/* ============================================================
-   VIBRATION — clics, bonnes réponses, mauvaises réponses
-   ============================================================ */
 function vibrate(pattern) {
   if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch(e) {} }
 }
-
 function vibClick() { vibrate(8); }
 function vibSuccess() { vibrate(15); }
 function vibError() { vibrate([50, 30, 60]); }
 function vibComplete() { vibrate([20, 30, 20, 30, 80]); }
 function vibToggle() { vibrate(10); }
 
-/* ============================================================
-   TOAST & CONFETTIS
-   ============================================================ */
 let toastTimer = null;
 function showToast(msg, icon = '✓') {
   const toast = document.getElementById('toast');
@@ -404,13 +541,23 @@ function launchConfetti(count = 40) {
 }
 
 /* ============================================================
-   DATA
+   DONNÉES — JOUR 1 ET JOUR 2
    ============================================================ */
+
+const SCHEMA_IMAGE = `
+<div class="schema-wrap">
+  <img src="shema.jpg" class="schema-img" alt="Modèle de communication de Shannon">
+</div>
+<div class="schema-caption">Schéma d'après le modèle de Shannon</div>
+`;
+
 const starter = {
  day:1, title:"Communication, Objectivité et Subjectivité", category:"Communication professionnelle",
  summary:"Schéma de la communication, distinction entre objectif et subjectif, et compétences professionnelles.",
  body:`## 1. Le schéma de la communication
 Le schéma de la communication est la base fondamentale à maîtriser. Il comporte plusieurs éléments clés qu'il faut pouvoir replacer et définir précisément.
+
+${SCHEMA_IMAGE}
 
 ### Les composants du schéma
 - **L'Émetteur :** c'est celui qui émet le message, transmet l'information et constitue la source du message.
@@ -454,6 +601,55 @@ Dans le cadre d'un métier de sécurité, l'agent doit équilibrer ces deux type
 - **Compétences subjectives :** essentielles pour le relationnel humain (empathie, patience, écoute, bienveillance, tolérance, respect).
 
 **À retenir :** Les deux types de compétences sont strictement aussi importants l'un que l'autre. Un bon agent de sécurité doit savoir jongler entre la rigueur factuelle (objectivité) et l'intelligence humaine (subjectivité) selon la situation à gérer.`
+};
+
+const starter2 = {
+  day: 2,
+  title: "Subjectivité dans la communication & bruit",
+  category: "Communication professionnelle",
+  summary: "Interprétations abusives, sources de bruit (physique et psychologique) et règles d'or pour une communication efficace.",
+  body: `## 1. La Subjectivité dans la Communication
+### Constat
+Nos discours sont naturellement remplis de jugements actifs (interprétations, opinions, généralisations) qui dépassent les faits objectifs.
+
+### Les interprétations abusives
+Elles se manifestent par :
+- la lecture de pensée (« je sais ce que l'autre va dire/penser ») ;
+- la généralisation à partir d'un seul détail (« tout va échouer »).
+
+Lorsqu'elles s'installent dans la durée, elles génèrent des **malentendus**, des **conflits**, de la **déception** et des **ruptures**.
+
+### La solution
+Pour éviter de tomber dans ces pièges :
+- exprimer ses ressentis de manière factuelle ;
+- poser des questions ouvertes sans accuser ;
+- partager l'émotion suscitée plutôt que d'imposer son interprétation.
+
+## 2. Le Bruit dans la Communication
+La subjectivité est la source principale de **bruit** (tout ce qui entrave la bonne compréhension du message). On distingue deux types de bruits :
+
+### Les bruits au sens propre (physiques)
+- Environnement bruyant
+- Mauvaise connexion
+- Extinction de voix
+- Ton de voix inadapté
+
+### Les bruits au sens figuré (psychologiques et contextuels)
+- Interprétations hâtives
+- Manque d'attention ou de concentration
+- Fatigue
+- État émotionnel (stress, anxiété, colère) du récepteur comme de l'émetteur
+
+## 3. Comment réduire la subjectivité et les bruits ?
+Pour réussir une communication efficace et atteindre ses objectifs, plusieurs règles d'or s'appliquent :
+
+- **Préparer l'échange :** s'assurer de maîtriser son sujet et d'adopter une posture claire.
+- **Choisir le bon moment et le bon environnement :** privilégier un cadre calme et un moment où l'interlocuteur est disponible et psychologiquement réceptif (éviter d'aborder des sujets sensibles à la machine à café ou dans l'urgence).
+- **Être attentif à l'autre :** prendre en compte l'état émotionnel de son récepteur, adapter son niveau de langage et faire preuve de bienveillance.
+- **Éviter les reproches directs :** préférer la formulation de faits précis et formuler les messages de manière constructive.
+
+## Rappel — Modèle de Shannon
+${SCHEMA_IMAGE}`
 };
 
 const quizBank = {
@@ -562,6 +758,87 @@ const quizBank = {
         hints: ["Que l'on peut contrôler"],
         synonyms: [["contrôlable", "démontrable", "constatable"]] }
     ]
+  },
+  2: {
+    qcm: [
+      { q: "Quelles sont les deux grandes catégories de bruits en communication ?", options: ["Les bruits verbaux et non-verbaux", "Les bruits physiques et les bruits psychologiques/contextuels", "Les bruits internes et externes", "Les bruits conscients et inconscients"], correct: 1 },
+      { q: "L'environnement bruyant, la mauvaise connexion ou l'extinction de voix sont des exemples de…", options: ["Bruits psychologiques", "Bruits physiques", "Bruits sémantiques", "Bruits émotionnels"], correct: 1 },
+      { q: "La lecture de pensée (« je sais ce que l'autre va penser ») est une forme de…", options: ["Bruit physique", "Interprétation abusive", "Feedback", "Rétroaction"], correct: 1 },
+      { q: "Quelle est la principale source de bruit dans la communication ?", options: ["Le message", "Le canal", "La subjectivité", "Le code"], correct: 2 },
+      { q: "Selon le cours, les interprétations abusives peuvent générer…", options: ["De la clarté", "Des malentendus et des conflits", "Un meilleur feedback", "Une communication réussie"], correct: 1 },
+      { q: "Comment réduire la subjectivité ?", options: ["Imposer son interprétation", "Exprimer ses ressentis de manière factuelle et poser des questions ouvertes", "Généraliser à partir d'un détail", "Éviter toute communication"], correct: 1 },
+      { q: "Un bruit psychologique peut être causé par…", options: ["Un environnement bruyant", "La fatigue ou le stress", "Une mauvaise connexion", "Une extinction de voix"], correct: 1 },
+      { q: "Pourquoi faut-il choisir le bon moment et le bon environnement ?", options: ["Pour impressionner l'interlocuteur", "Pour que l'interlocuteur soit disponible et psychologiquement réceptif", "Pour éviter les feedbacks", "Pour utiliser un canal unique"], correct: 1 },
+      { q: "Que faut-il éviter selon le cours ?", options: ["Les questions ouvertes", "Les reproches directs", "Les faits précis", "La bienveillance"], correct: 1 },
+      { q: "La préparation de l'échange permet de…", options: ["Maîtriser son sujet et adopter une posture claire", "Éviter le feedback", "Créer du bruit", "Généraliser plus vite"], correct: 0 },
+      { q: "L'état émotionnel du récepteur est un exemple de…", options: ["Bruit physique", "Bruit psychologique", "Canal optimal", "Code commun"], correct: 1 },
+      { q: "Comment doit-on formuler ses messages ?", options: ["De manière constructive", "De manière accusatrice", "De manière vague", "De manière généraliste"], correct: 0 },
+      { q: "Que signifie « bruit » dans la communication ?", options: ["Un son fort", "Tout ce qui entrave la bonne compréhension du message", "Un type de feedback", "Un canal de communication"], correct: 1 },
+      { q: "La généralisation à partir d'un seul détail est une forme de…", options: ["Feedback", "Interprétation abusive", "Rétroaction", "Bruit physique"], correct: 1 },
+      { q: "Pour être attentif à l'autre, il faut notamment…", options: ["Adapter son niveau de langage", "Parler sans écouter", "Ignorer son état émotionnel", "Utiliser un jargon technique"], correct: 0 }
+    ],
+    fill: [
+      { text: "Les {0} sont des interprétations, opinions ou généralisations qui dépassent les faits objectifs.",
+        answers: [["jugements"]],
+        hints: ["Ils sont actifs dans nos discours"],
+        synonyms: [["opinions", "interprétations", "avis"]] },
+      { text: "La lecture de pensée et la généralisation à partir d'un détail sont des interprétations {0}.",
+        answers: [["abusives"]],
+        hints: ["Excessives, injustifiées"],
+        synonyms: [["exagérées", "hâtives", "infondées"]] },
+      { text: "Les interprétations abusives génèrent des {0}, des conflits et des ruptures.",
+        answers: [["malentendus"]],
+        hints: ["Quiproquos"],
+        synonyms: [["quiproquos", "mésententes", "incompréhensions"]] },
+      { text: "La subjectivité est la source principale de {0} dans la communication.",
+        answers: [["bruit"]],
+        hints: ["Ce qui entrave la compréhension"],
+        synonyms: [["perturbation", "interférence", "parasite"]] },
+      { text: "Un environnement bruyant est un bruit {0}.",
+        answers: [["physique"]],
+        hints: ["Matériel, concret"],
+        synonyms: [["concret", "matériel", "sonore"]] },
+      { text: "La fatigue ou le stress sont des bruits {0}.",
+        answers: [["psychologiques"]],
+        hints: ["Liés à l'esprit, aux émotions"],
+        synonyms: [["mentaux", "émotionnels", "internes"]] },
+      { text: "Pour réduire la subjectivité, il faut exprimer ses ressentis de manière {0}.",
+        answers: [["factuelle"]],
+        hints: ["Basée sur les faits"],
+        synonyms: [["objective", "concrète", "précise"]] },
+      { text: "Il faut poser des questions {0} sans accuser.",
+        answers: [["ouvertes"]],
+        hints: ["Qui laissent la place à la réponse"],
+        synonyms: [["larges", "non-directives", "générales"]] },
+      { text: "Avant un échange, il est important de {0} son sujet.",
+        answers: [["maîtriser"]],
+        hints: ["Bien connaître"],
+        synonyms: [["connaître", "dominer", "contrôler"]] },
+      { text: "Il faut choisir le bon moment et le bon {0}.",
+        answers: [["environnement"]],
+        hints: ["Cadre, lieu"],
+        synonyms: [["cadre", "lieu", "contexte"]] },
+      { text: "Pour être attentif à l'autre, on adapte son niveau de {0}.",
+        answers: [["langage"]],
+        hints: ["Façon de parler"],
+        synonyms: [["vocabulaire", "langue", "expression"]] },
+      { text: "Il faut faire preuve de {0} envers son interlocuteur.",
+        answers: [["bienveillance"]],
+        hints: ["Gentillesse, attention positive"],
+        synonyms: [["gentillesse", "attention", "empathie"]] },
+      { text: "Il faut éviter les {0} directs.",
+        answers: [["reproches"]],
+        hints: ["Critiques, accusations"],
+        synonyms: [["critiques", "accusations", "blâmes"]] },
+      { text: "On privilégie un cadre {0} pour communiquer efficacement.",
+        answers: [["calme"]],
+        hints: ["Sans agitation"],
+        synonyms: [["paisible", "silencieux", "tranquille"]] },
+      { text: "La communication efficace permet d'atteindre ses {0}.",
+        answers: [["objectifs"]],
+        hints: ["Buts, finalités"],
+        synonyms: [["buts", "finalités", "cibles"]] }
+    ]
   }
 };
 
@@ -583,11 +860,36 @@ let quizState = {
   showSynonyms: false
 };
 
+let gameSelectedLabel = null;
+
 function load(){
-  try{const saved=JSON.parse(localStorage.getItem(STORAGE));if(Array.isArray(saved)&&saved.length){lessons=saved;}else{lessons=[starter];}}
-  catch(e){lessons=[starter];}
-  for(let d=1;d<=10;d++) if(!lessons.some(x=>Number(x.day)===d)) lessons.push({day:d,title:"À compléter",category:"À venir",summary:"Emplacement réservé pour ton prochain cours.",body:""});
-  lessons.sort((a,b)=>a.day-b.day); persist();
+  try{
+    const saved = JSON.parse(localStorage.getItem(STORAGE));
+    if (Array.isArray(saved) && saved.length) {
+      lessons = saved;
+    } else {
+      lessons = [starter, starter2];
+    }
+  } catch(e) {
+    lessons = [starter, starter2];
+  }
+
+  // Forcer la mise à jour pour le schéma
+  const day1Index = lessons.findIndex(l => Number(l.day) === 1);
+  if (day1Index === -1) lessons.push(starter);
+  else lessons[day1Index] = starter;
+
+  const day2Index = lessons.findIndex(l => Number(l.day) === 2);
+  if (day2Index === -1) lessons.push(starter2);
+  else lessons[day2Index] = starter2;
+
+  for(let d = 1; d <= 10; d++) {
+    if(!lessons.some(x => Number(x.day) === d)) {
+      lessons.push({day:d, title:"À compléter", category:"À venir", summary:"Emplacement réservé pour ton prochain cours.", body:""});
+    }
+  }
+  lessons.sort((a,b)=>a.day-b.day);
+  persist();
 }
 function persist(){localStorage.setItem(STORAGE,JSON.stringify(lessons));}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -603,9 +905,20 @@ function renderGrid(){
   card.style.animationDelay = (idx * 0.04) + 's';
   card.style.animation = 'fadeSlide .4s ease-out both';
   let html = `<div class="topline"><span class="daynum">JOUR ${x.day}</span><span class="status ${done?"":"empty"}">${done?"● FICHE prête":"○ À compléter"}</span></div><h3>${esc(x.title||"Sans titre")}</h3><p>${esc(x.summary||"Aucun résumé pour le moment.")}</p><div class="card-bottom"><span class="tag">${esc(x.category||"Cours")}</span><button class="open" onclick="openLesson(${Number(x.day)})">${done?"Ouvrir":"Remplir"} →</button></div>`;
-  if (hasQuiz) {
-    html += `<div class="card-quiz"><button onclick="event.stopPropagation();openQuiz(${Number(x.day)},'qcm')">📝 QCM</button><button onclick="event.stopPropagation();openQuiz(${Number(x.day)},'fill')">✏️ Texte à trou</button></div>`;
+  
+  let actionsHtml = "";
+  if (Number(x.day) === 1) {
+    actionsHtml += `<button onclick="event.stopPropagation();showGame()" style="background:linear-gradient(135deg,var(--green),#3cb371);color:white;border:0;">🎮 Schéma Mystère</button>`;
   }
+  if (hasQuiz) {
+    actionsHtml += `<button onclick="event.stopPropagation();openQuiz(${Number(x.day)},'qcm')">📝 QCM</button>`;
+    actionsHtml += `<button onclick="event.stopPropagation();openQuiz(${Number(x.day)},'fill')">✏️ Texte</button>`;
+  }
+  
+  if (actionsHtml) {
+    html += `<div class="card-quiz">${actionsHtml}</div>`;
+  }
+  
   card.innerHTML = html;
   grid.appendChild(card);
  });
@@ -622,6 +935,7 @@ function showHome(){
   document.getElementById("lessonView").classList.add("hidden");
   document.getElementById("quizOnlyView").classList.add("hidden");
   document.getElementById("editorView").classList.add("hidden");
+  document.getElementById("gameView").classList.add("hidden");
   document.getElementById("navHome").classList.add("active");
   renderGrid();
 }
@@ -634,6 +948,7 @@ function openLesson(day){
  document.getElementById("homeView").classList.add("hidden");
  document.getElementById("editorView").classList.add("hidden");
  document.getElementById("quizOnlyView").classList.add("hidden");
+ document.getElementById("gameView").classList.add("hidden");
  document.getElementById("lessonView").classList.remove("hidden");
  document.getElementById("lessonEyebrow").textContent="JOUR "+x.day;
  document.getElementById("lessonTitle").textContent=x.title;
@@ -648,6 +963,100 @@ function openLesson(day){
  document.getElementById("lessonContent").style.animation='fadeIn .4s ease';
 }
 
+/* ============================================================
+   JEU SCHEMA MYSTERE
+   ============================================================ */
+function showGame(){
+  soundSwipe(); vibClick();
+  document.getElementById("homeView").classList.add("hidden");
+  document.getElementById("lessonView").classList.add("hidden");
+  document.getElementById("quizOnlyView").classList.add("hidden");
+  document.getElementById("editorView").classList.add("hidden");
+  document.getElementById("gameView").classList.remove("hidden");
+
+  resetGame();
+}
+
+function resetGame() {
+  gameSelectedLabel = null;
+  const container = document.getElementById("schemaGameContainer");
+  container.classList.remove("solved");
+  
+  document.querySelectorAll(".hotspot").forEach(h => {
+    h.classList.remove("correct", "wrong");
+    h.innerHTML = "";
+  });
+  
+  const labels = document.querySelectorAll(".game-label");
+  labels.forEach(l => {
+    l.classList.remove("selected", "placed");
+  });
+  
+  // Mélanger les étiquettes
+  const pool = document.getElementById("gameLabelPool");
+  const labelsArray = Array.from(labels);
+  labelsArray.sort(() => Math.random() - 0.5);
+  labelsArray.forEach(l => pool.appendChild(l));
+  
+  document.getElementById("gameSuccessMsg").classList.remove("show");
+}
+
+// Événements pour le jeu
+document.getElementById("gameLabelPool").addEventListener("click", (e) => {
+  const label = e.target.closest(".game-label");
+  if (!label || label.classList.contains("placed")) return;
+  
+  soundClick(); vibClick();
+  
+  // Désélectionner les autres
+  document.querySelectorAll(".game-label").forEach(l => l.classList.remove("selected"));
+  
+  // Sélectionner celui cliqué
+  label.classList.add("selected");
+  gameSelectedLabel = label;
+});
+
+document.querySelectorAll(".hotspot").forEach(hotspot => {
+  hotspot.addEventListener("click", () => {
+    if (!gameSelectedLabel) {
+      showToast("Sélectionne d'abord une étiquette en bas.", "⚠️");
+      return;
+    }
+    
+    const targetId = hotspot.dataset.id;
+    const labelId = gameSelectedLabel.dataset.target;
+    
+    if (targetId === labelId) {
+      // Bonne réponse
+      soundSuccess(); vibSuccess();
+      hotspot.classList.add("correct");
+      gameSelectedLabel.classList.add("placed");
+      gameSelectedLabel.classList.remove("selected");
+      gameSelectedLabel = null;
+      
+      // Vérifier si tout est placé
+      const remaining = document.querySelectorAll(".game-label:not(.placed)").length;
+      if (remaining === 0) {
+        setTimeout(() => {
+          document.getElementById("schemaGameContainer").classList.add("solved");
+          document.getElementById("gameSuccessMsg").classList.add("show");
+          soundComplete(); vibComplete();
+          launchConfetti(60);
+        }, 300);
+      }
+    } else {
+      // Mauvaise réponse
+      soundError(); vibError();
+      hotspot.classList.add("wrong");
+      setTimeout(() => hotspot.classList.remove("wrong"), 500);
+      showToast("Ce n'est pas le bon endroit !", "❌");
+    }
+  });
+});
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
 function openQuiz(day, tab){
   const bank = quizBank[Number(day)];
   if (!bank) { showToast("Pas de quiz pour ce jour.", "⚠️"); return; }
@@ -665,6 +1074,7 @@ function openQuiz(day, tab){
   document.getElementById("homeView").classList.add("hidden");
   document.getElementById("lessonView").classList.add("hidden");
   document.getElementById("editorView").classList.add("hidden");
+  document.getElementById("gameView").classList.add("hidden");
   document.getElementById("quizOnlyView").classList.remove("hidden");
 
   const lesson = lessons.find(l => Number(l.day) === Number(day));
@@ -984,7 +1394,7 @@ function toggleSummary(){
 
 function makeShortSummary(body){
  if(Number(currentDay)===1) return `# Jour 1 — L'essentiel
-- **Schéma de la communication :** émetteur, récepteur, message, canal, feedback, rétroaction.
+- **Modèle de Shannon :** Émetteur → Message (Canal) → Récepteur. Feedback et Rétroaction.
 - **Émetteur :** source du message.
 - **Récepteur :** destinataire du message.
 - **Message :** contenu transmis (verbal, non-verbal, pictogrammes, symboles).
@@ -997,21 +1407,50 @@ function makeShortSummary(body){
 - **Compétences objectives :** précision, observation, rapports factuels.
 - **Compétences subjectives :** empathie, patience, écoute, bienveillance.
 - **À retenir :** les deux types de compétences sont aussi importants l'un que l'autre.`;
+
+ if(Number(currentDay)===2) return `# Jour 2 — L'essentiel
+- **Subjectivité :** jugements actifs, interprétations, opinions, généralisations qui dépassent les faits.
+- **Interprétations abusives :** lecture de pensée, généralisation à partir d'un détail → malentendus, conflits, déceptions, ruptures.
+- **Solution :** exprimer ses ressentis de manière factuelle, poser des questions ouvertes sans accuser, partager l'émotion.
+- **Bruit :** tout ce qui entrave la bonne compréhension du message (source principale : subjectivité).
+- **Bruits physiques :** environnement bruyant, mauvaise connexion, extinction de voix, ton inadapté.
+- **Bruits psychologiques / contextuels :** interprétations hâtives, manque d'attention, fatigue, stress, anxiété, colère.
+- **Règles d'or pour réduire les bruits :**
+  - Préparer l'échange (maîtriser son sujet, posture claire).
+  - Choisir le bon moment et le bon environnement (cadre calme, interlocuteur disponible).
+  - Être attentif à l'autre (état émotionnel, niveau de langage, bienveillance).
+  - Éviter les reproches directs → formuler des faits précis et des messages constructifs.
+- **Rappel schéma :** Émetteur → Message via Canal → Récepteur ; Feedback et Rétroaction en retour.`;
+
  const headings=body.split(/\n/).filter(s=>/^#{1,3} /.test(s));
  const bullets=body.split(/\n/).filter(s=>/^[-*] /.test(s));
  return "# Résumé — "+(headings.slice(0,1)[0]||"Fiche de cours").replace(/^#+ /,"")+"\n"+headings.slice(1,7).map(s=>"- "+s.replace(/^#+ /,"")).join("\n")+"\n"+bullets.slice(0,6).join("\n");
 }
 
 function markdownLite(src){
- return src.split(/\n/).map(line=>{
+ let mediaPlaceholders = [];
+ let tempSrc = src.replace(/<div class="schema-wrap">[\s\S]*?<\/div>\s*<div class="schema-caption">[\s\S]*?<\/div>/g, (match) => {
+   mediaPlaceholders.push(match);
+   return `__MEDIA_PLACEHOLDER_${mediaPlaceholders.length - 1}__`;
+ });
+
+ let result = tempSrc.split(/\n/).map(line=>{
   let t=esc(line).replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>");
   if(line.startsWith("### "))return "<h4>"+esc(line.slice(4))+"</h4>";
   if(line.startsWith("## "))return "<h3>"+esc(line.slice(3))+"</h3>";
   if(line.startsWith("# "))return "<h3>"+esc(line.slice(2))+"</h3>";
   if(line.startsWith("- "))return "<li>"+t.slice(2)+"</li>";
-  if(!line.trim())return "";
+  if(line.trim() === '')return "";
+  if(line.trim().startsWith("__MEDIA_PLACEHOLDER_")) return line;
   return "<p>"+t+"</p>";
  }).join("").replace(/(?:<li>.*?<\/li>)+/gs,m=>"<ul>"+m+"</ul>");
+
+ mediaPlaceholders.forEach((media, i) => {
+   result = result.replace(`<p>__MEDIA_PLACEHOLDER_${i}__</p>`, media);
+   result = result.replace(`__MEDIA_PLACEHOLDER_${i}__`, media);
+ });
+
+ return result;
 }
 
 function newLesson(){ soundClick(); vibClick(); editLesson(null); }
@@ -1022,6 +1461,7 @@ function editLesson(day){
  document.getElementById("homeView").classList.add("hidden");
  document.getElementById("lessonView").classList.add("hidden");
  document.getElementById("quizOnlyView").classList.add("hidden");
+ document.getElementById("gameView").classList.add("hidden");
  document.getElementById("editorView").classList.remove("hidden");
  document.getElementById("editorHeading").textContent=x?"Modifier la fiche du jour "+x.day:"Ajouter une fiche";
  document.getElementById("editDay").value=x?x.day:(Math.max(0,...lessons.map(a=>Number(a.day)||0))+1);
