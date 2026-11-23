@@ -16,7 +16,8 @@ aside{padding:28px 18px;background:#0d1528;border-right:1px solid var(--line);di
 .side-note{margin-top:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--muted);font-size:12px}
 main{padding:34px clamp(18px,4vw,54px);max-width:1400px;width:100%;margin:auto}
 .top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:28px}.eyebrow{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:1.7px;font-weight:700}h1{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:7px 0} .subtitle{color:var(--muted);margin:0}
-.actions{display:flex;gap:9px;flex-wrap:wrap}.btn{padding:10px 15px;border-radius:10px;background:var(--panel2);color:var(--text);border:1px solid var(--line);font-weight:650;transition:.25s}.btn.primary{background:linear-gradient(135deg,#668cff,#8d79f5);border:0;color:white}.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}.btn:active{transform:scale(.97)}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+#examPracticeBtn{box-shadow:0 5px 18px #668cff33}.btn{padding:10px 15px;border-radius:10px;background:var(--panel2);color:var(--text);border:1px solid var(--line);font-weight:650;transition:.25s}.btn.primary{background:linear-gradient(135deg,#668cff,#8d79f5);border:0;color:white}.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}.btn:active{transform:scale(.97)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:25px 0}.stat{background:linear-gradient(145deg,var(--panel),#111a2d);border:1px solid var(--line);border-radius:15px;padding:17px;transition:transform .3s,border-color .3s}.stat:hover{transform:translateY(-2px);border-color:var(--accent)}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:4px}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 14px;flex-wrap:wrap}.toolbar h2{margin:0;font-size:19px}.search{background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 13px;min-width:220px;outline:none;transition:border-color .25s,box-shadow .25s}.search:focus{border-color:var(--accent);box-shadow:0 0 0 3px #7c9cff33}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:15px}
@@ -272,13 +273,13 @@ main{padding:34px clamp(18px,4vw,54px);max-width:1400px;width:100%;margin:auto}
     </div>
     <div class="toolbar"><h2 id="gridTitle">Tes fiches de cours</h2><input class="search" id="search" placeholder="Rechercher un cours…" oninput="renderGrid()"></div>
     <div class="grid" id="dayGrid"></div>
-    <p class="notice">Les jours 2 à 10 sont des emplacements vides. Tu peux les remplir quand tu recevras tes prochains cours, ou ajouter d'autres journées.</p>
+    <p class="notice">Les jours 4 à 10 sont des emplacements vides. Tu peux les remplir quand tu recevras tes prochains cours, ou ajouter d'autres journées.</p>
   </section>
 
   <section id="lessonView" class="hidden">
     <button class="back" onclick="showHome()">← Retour aux fiches</button>
     <div class="panel">
-      <div class="lesson-head"><div><div class="eyebrow" id="lessonEyebrow">JOUR 1</div><h2 id="lessonTitle"></h2><div class="lesson-meta" id="lessonMeta"></div></div><div class="actions"><button class="btn" id="summaryToggle" onclick="toggleSummary()" aria-pressed="false">Résumé : désactivé</button><button class="btn" onclick="editCurrent()">✎ Modifier</button><button class="btn" onclick="window.print()">Imprimer</button></div></div>
+      <div class="lesson-head"><div><div class="eyebrow" id="lessonEyebrow">JOUR 1</div><h2 id="lessonTitle"></h2><div class="lesson-meta" id="lessonMeta"></div></div><div class="actions"><button class="btn primary" id="examPracticeBtn" onclick="openQuiz(3, 'qcm')" style="display:none">🎓 M’entraîner pour l’examen</button><button class="btn" id="summaryToggle" onclick="toggleSummary()" aria-pressed="false">Résumé : désactivé</button><button class="btn" onclick="editCurrent()">✎ Modifier</button><button class="btn" onclick="window.print()">Imprimer</button></div></div>
       <div class="lesson-content" id="lessonContent"></div>
     </div>
   </section>
@@ -652,6 +653,38 @@ Pour réussir une communication efficace et atteindre ses objectifs, plusieurs r
 ${SCHEMA_IMAGE}`
 };
 
+
+const starter3 = {
+  day: 3,
+  title: "Communication verbale et communication non-verbale",
+  category: "Communication professionnelle",
+  summary: "Distinguer le verbal et le non-verbal selon le code partagé, éviter les jugements hâtifs et comprendre les limites du contrôle émotionnel.",
+  body: `## 1. Communication verbale vs non-verbale
+
+### La communication verbale
+- **Définition :** toute compréhension linguistique partagée par au moins deux personnes grâce à un **code commun** auquel chacun attribue le même sens.
+- **Ce qu'elle recouvre :** la langue parlée ou écrite, mais aussi la langue des signes, le braille, le code de la route, la signalétique de chantier ou une gestuelle codifiée propre à un métier (ex. : aiguilleurs du ciel, signaux de manœuvre).
+- **Point clé :** elle n'est pas forcément sonore. Ce qui compte, c'est l'existence d'un système linguistique ou codé partagé et compris de part et d'autre.
+
+### La communication non-verbale
+- **Définition :** l'ensemble des signaux (visuels ou sonores, conscients ou inconscients) émis par une personne au-delà du code linguistique proprement dit.
+- **Ce qu'elle recouvre :** posture, gestes, mimiques, expressions du visage, regard, tenue vestimentaire, coiffure, maquillage, mais aussi l'environnement ou les objets associés à la personne (ex. : décoration, véhicule) qui nourrissent la perception.
+
+## 2. Interprétation, subjectivité et jugements hâtifs
+- **Une lecture subjective :** le non-verbal alimente l'impression ou l'opinion qu'on se fait de l'autre. Il varie selon la personne, le contexte, la culture et l'état du moment.
+- **Le piège du signe isolé :** interpréter un seul indice non-verbal mène souvent à l'erreur (ex. : des bras croisés peuvent traduire le froid ou la fatigue plutôt qu'une attitude fermée).
+- **Bonne pratique d'observation :**
+  - Croiser **plusieurs indices concordants** avant de tirer une conclusion.
+  - Garder une posture d'observation et de vérification plutôt que d'affirmer une intention à la place de l'autre.
+
+## 3. Actif ou passif, et limites du contrôle
+- **Le verbal est actif :** il suppose d'avoir appris le code, de choisir ses mots, d'organiser son propos et d'effectuer un décodage actif.
+- **Le non-verbal est plutôt passif :** il reflète souvent spontanément ce que l'on ressent ou ce que l'on vit sur l'instant.
+- **Contrôle et « jeu de rôle » :** certaines personnes (politiques, commerciaux, personnes entraînées à la prise de parole ou aux relations publiques) savent mieux maîtriser leur image et leur posture. Toutefois, une émotion soudaine ou un élément inattendu peut faire céder ce contrôle brièvement et révéler une réaction plus spontanée.
+
+**À retenir :** le verbal repose sur un code partagé, tandis que le non-verbal transmet des signaux qui doivent être interprétés avec prudence. Il faut croiser plusieurs indices et éviter les jugements hâtifs.`
+};
+
 const quizBank = {
   1: {
     qcm: [
@@ -840,6 +873,42 @@ const quizBank = {
         synonyms: [["buts", "finalités", "cibles"]] }
     ]
   }
+  ,
+  3: {
+    qcm: [
+      { q: "Qu'est-ce qui caractérise la communication verbale ?", options: ["Elle est toujours parlée", "Elle repose sur un code commun compris par les personnes", "Elle utilise uniquement la voix", "Elle dépend des expressions du visage"], correct: 1 },
+      { q: "Lequel de ces exemples peut être une communication verbale ?", options: ["Un haussement d'épaules spontané", "Un regard inquiet", "La langue des signes", "Une posture fermée"], correct: 2 },
+      { q: "Des bras croisés permettent-ils à eux seuls de conclure qu'une personne est fermée ?", options: ["Oui, toujours", "Non, la personne peut avoir froid ou être fatiguée", "Oui, si elle ne parle pas", "Non, le non-verbal ne transmet rien"], correct: 1 },
+      { q: "Quelle est la bonne pratique pour interpréter le non-verbal ?", options: ["Se fier au premier signe observé", "Attribuer une intention immédiatement", "Croiser plusieurs indices concordants et vérifier", "Ignorer le contexte"], correct: 2 },
+      { q: "Pourquoi le contrôle du non-verbal peut-il parfois céder ?", options: ["Parce qu'il est toujours volontaire", "Parce qu'une émotion soudaine peut provoquer une réaction spontanée", "Parce qu'il repose sur un code écrit", "Parce qu'il est toujours facile à maîtriser"], correct: 1 },
+      { q: "Un collègue dit « Bonjour, comment allez-vous ? ». Quel type de communication utilise-t-il principalement ?", options: ["Non-verbale", "Verbale", "Aucune communication", "Uniquement gestuelle"], correct: 1 },
+      { q: "Une personne sourit et fronce les sourcils pendant une discussion. Ces expressions du visage sont…", options: ["Des signes non-verbaux", "Des mots écrits", "Un code linguistique obligatoire", "Des exemples de braille"], correct: 0 },
+      { q: "Un panneau avec le pictogramme « sortie » est compris par tous ceux qui connaissent ce code. Dans le cours, il relève surtout…", options: ["Du non-verbal spontané", "De la communication verbale au sens d'un code partagé", "D'une émotion", "D'une posture"], correct: 1 },
+      { q: "Une agente de sécurité fait un geste conventionnel appris par son équipe pour signaler « stop ». Ce geste est…", options: ["Un code partagé : communication verbale/codifiée", "Forcément un signe spontané non-verbal", "Une expression du visage", "Un jugement subjectif"], correct: 0 },
+      { q: "Un collègue garde les bras croisés. Quelle conclusion est la plus prudente ?", options: ["Il refuse forcément de parler", "Il est forcément en colère", "Il peut avoir froid ou être fatigué : il faut observer le contexte", "Il n'écoute pas"], correct: 2 },
+      { q: "Une personne regarde souvent sa montre, consulte la porte et répond très brièvement. Que faut-il faire ?", options: ["Décider immédiatement qu'elle est impolie", "Croiser les indices et lui demander si le moment lui convient", "Ignorer tous les signes", "Lui attribuer une intention négative"], correct: 1 },
+      { q: "La tenue vestimentaire, la coiffure et les objets associés à une personne peuvent contribuer…", options: ["À la communication non-verbale", "Uniquement à la communication écrite", "Au feedback obligatoire", "À la langue des signes"], correct: 0 },
+      { q: "Quelle proposition distingue correctement les deux formes de communication ?", options: ["Le verbal est toujours sonore et le non-verbal est toujours volontaire", "Le verbal repose sur un code partagé ; le non-verbal comprend des signaux au-delà du code linguistique", "Le verbal dépend des vêtements ; le non-verbal des mots", "Il n'existe aucune différence"], correct: 1 },
+      { q: "Lors d'une surprise, une personne écarquille soudain les yeux malgré elle. Cet exemple montre que…", options: ["Le non-verbal est toujours parfaitement contrôlé", "Une émotion soudaine peut faire apparaître une réaction spontanée", "Le visage est un code écrit", "Le verbal est passif"], correct: 1 }
+    ],
+    fill: [
+      { text: "La communication verbale repose sur un {0} commun compris par les personnes.", answers: [["code"]], hints: ["Système partagé de signes ou de règles"], synonyms: [["langage", "système de signes", "code partagé"]] },
+      { text: "La langue des signes et le braille sont des exemples de communication {0}.", answers: [["verbale"]], hints: ["Elle n'est pas nécessairement sonore"], synonyms: [["linguistique", "codée"]] },
+      { text: "La posture, les gestes, les mimiques et le regard font partie de la communication {0}.", answers: [["non-verbale", "non verbale"]], hints: ["Elle va au-delà du code linguistique"], synonyms: [["corporelle", "gestuelle"]] },
+      { text: "Il faut croiser plusieurs indices {0} avant de tirer une conclusion.", answers: [["concordants"]], hints: ["Qui vont dans le même sens"], synonyms: [["cohérents", "convergents", "qui se confirment"]] },
+      { text: "Face à un signe non-verbal, il vaut mieux observer et {0} plutôt que supposer une intention.", answers: [["vérifier"]], hints: ["S'assurer que son interprétation est juste"], synonyms: [["questionner", "confirmer", "contrôler"]] },
+      { text: "Le verbal est plutôt {0}, car il suppose de choisir ses mots et d'organiser son propos.", answers: [["actif"]], hints: ["Il demande une action consciente"], synonyms: [["volontaire", "conscient"]] },
+      { text: "Le non-verbal est souvent plus {0} et spontané.", answers: [["passif"]], hints: ["À l'opposé d'actif"], synonyms: [["spontané", "moins volontaire"]] },
+      { text: "Une émotion {0} peut faire céder brièvement le contrôle de son image ou de sa posture.", answers: [["soudaine"]], hints: ["Inattendue, qui arrive brusquement"], synonyms: [["inattendue", "brusque", "subite"]] },
+      { text: "Dire « Bonjour » à un collègue est un exemple de communication {0}.", answers: [["verbale"]], hints: ["On utilise des mots et un code linguistique"], synonyms: [["linguistique", "orale"]] },
+      { text: "Un sourire, un regard ou une posture sont des exemples de signaux {0}.", answers: [["non-verbaux", "non verbaux"]], hints: ["Ils ne sont pas des mots"], synonyms: [["corporels", "gestuels"]] },
+      { text: "Un pictogramme connu ou un signal professionnel appris peut être un code {0}.", answers: [["partagé"]], hints: ["Connu et compris par les personnes concernées"], synonyms: [["commun", "convenu", "codifié"]] },
+      { text: "Des bras croisés ne prouvent pas à eux seuls une attitude {0}.", answers: [["fermée"]], hints: ["Qui semble peu ouverte à l'échange"], synonyms: [["hostile", "repliée"]] },
+      { text: "Pour interpréter une attitude, il faut tenir compte du contexte et de plusieurs indices {0}.", answers: [["concordants"]], hints: ["Qui vont dans le même sens"], synonyms: [["cohérents", "convergents"]] },
+      { text: "La tenue vestimentaire et l'environnement peuvent influencer la {0} que l'on se fait d'une personne.", answers: [["perception"]], hints: ["La manière dont on voit ou comprend quelqu'un"], synonyms: [["impression", "opinion"]] }
+    ]
+  }
+
 };
 
 let lessons = [];
@@ -882,6 +951,10 @@ function load(){
   const day2Index = lessons.findIndex(l => Number(l.day) === 2);
   if (day2Index === -1) lessons.push(starter2);
   else lessons[day2Index] = starter2;
+
+  const day3Index = lessons.findIndex(l => Number(l.day) === 3);
+  if (day3Index === -1) lessons.push(starter3);
+  else lessons[day3Index] = starter3;
 
   for(let d = 1; d <= 10; d++) {
     if(!lessons.some(x => Number(x.day) === d)) {
@@ -953,6 +1026,7 @@ function openLesson(day){
  document.getElementById("lessonEyebrow").textContent="JOUR "+x.day;
  document.getElementById("lessonTitle").textContent=x.title;
  document.getElementById("lessonMeta").textContent=x.category;
+ document.getElementById("examPracticeBtn").style.display = Number(day) === 3 ? "inline-block" : "none";
  const toggle=document.getElementById("summaryToggle");
  toggle.textContent="Résumé : désactivé";
  toggle.setAttribute("aria-pressed","false");
