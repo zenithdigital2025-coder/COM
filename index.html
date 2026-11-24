@@ -685,6 +685,37 @@ const starter3 = {
 **À retenir :** le verbal repose sur un code partagé, tandis que le non-verbal transmet des signaux qui doivent être interprétés avec prudence. Il faut croiser plusieurs indices et éviter les jugements hâtifs.`
 };
 
+
+const starter4 = {
+  day: 4,
+  title: "La proxémie",
+  category: "Communication professionnelle",
+  summary: "Comprendre la proxémie, ses origines, les facteurs qui font varier la distance entre les personnes et ce qu'elle peut révéler dans une situation de communication.",
+  body: `## Fiche de lecture : La proxémie
+
+### 1. Définition
+
+La **proxémie** désigne la distance sociale qu'un émetteur et un récepteur établissent entre eux lors d'une situation de communication. Elle fait partie intégrante de la **communication non verbale** (au même titre que la gestuelle ou la posture) et influence la manière dont l'échange se déroule.
+
+### 2. Origine
+
+L'étude de la distance sociale entre individus a été lancée par **Edward T. Hall** (mentionné autour de 1963 dans le cours).
+
+### 3. Dimensions et variations
+
+La proxémie n'est pas figée : elle est subjective, variable dans le temps et dans l'espace, et dépend de nombreux facteurs :
+
+- **L'individu et son vécu :** la « bulle personnelle » varie selon chacun, l'éducation reçue, la taille de la fratrie ou l'enfance, mais aussi selon la manière dont ces expériences ont été vécues (besoin d'espace ou, au contraire, recherche de proximité).
+- **Les événements de vie :** des traumatismes, des changements de situation (prison, isolement, humeur) ou des événements collectifs majeurs (comme le Covid) peuvent modifier le rapport à la distance.
+- **La culture et la géographie :** les usages (se faire la bise, se serrer la main, se toucher ou non, distance acceptée) diffèrent selon les pays, les cultures ou les religions, ce qui peut créer des malentendus ou des quiproquos.
+- **Le contexte et le message :** la distance choisie s'adapte à la situation (intime, personnelle, sociale, publique), au niveau hiérarchique, au cadre (travail, vie privée, lieu/bruit) et au caractère confidentiel ou non de ce que l'on veut transmettre.
+
+### 4. Ce que la proxémie permet d'observer
+
+Observer la distance entre deux personnes donne des **indications** sur leur relation (proximité, intimité, tension, éloignement ou changement d'attitude habituelle). Une distance inadaptée au contexte ou mal interprétée peut toutefois créer un « bruit » ou une mauvaise interprétation dans la communication.`
+};
+
+
 const quizBank = {
   1: {
     qcm: [
@@ -909,6 +940,28 @@ const quizBank = {
     ]
   }
 
+,
+  4: {
+    qcm: [
+      { q: "Que désigne la proxémie ?", options: ["Le volume de la voix", "La distance sociale établie entre un émetteur et un récepteur", "La vitesse de parole", "Le choix des mots"], correct: 1 },
+      { q: "À quelle forme de communication la proxémie appartient-elle ?", options: ["La communication écrite", "La communication verbale uniquement", "La communication non verbale", "La communication téléphonique"], correct: 2 },
+      { q: "Quel chercheur est associé au lancement de l'étude de la distance sociale entre individus ?", options: ["Edward T. Hall", "Claude Shannon", "Paul Watzlawick", "Sigmund Freud"], correct: 0 },
+      { q: "La distance personnelle est-elle identique pour tout le monde ?", options: ["Oui, elle est fixe", "Non, elle varie selon les individus et leur vécu", "Oui, elle dépend uniquement de la taille", "Non, elle dépend uniquement du travail"], correct: 1 },
+      { q: "Pourquoi les habitudes de distance peuvent-elles créer des malentendus ?", options: ["Parce que toutes les cultures ont les mêmes usages", "Parce que les usages diffèrent selon les cultures, pays ou religions", "Parce que la distance n'a aucun sens", "Parce que la proxémie est uniquement verbale"], correct: 1 },
+      { q: "Une distance adaptée dépend notamment…", options: ["Uniquement de l'âge", "Du contexte, du message, du cadre et du niveau hiérarchique", "Uniquement de la météo", "Du nombre de mots prononcés"], correct: 1 },
+      { q: "Que peut indiquer une modification inhabituelle de la distance entre deux personnes ?", options: ["Une certitude sur leurs intentions", "Des indications possibles sur leur relation ou leur attitude", "Toujours un conflit", "Aucune information"], correct: 1 },
+      { q: "Une distance trop proche ou trop éloignée, mal interprétée, peut provoquer…", options: ["Un bruit dans la communication", "Une meilleure compréhension automatique", "Un code linguistique", "Un feedback obligatoire"], correct: 0 }
+    ],
+    fill: [
+      { text: "La {0} désigne la distance sociale établie entre un émetteur et un récepteur.", answers: [["proxémie", "proxemie"]], hints: ["C'est le thème de la fiche du jour 4"], synonyms: [["distance sociale"]] },
+      { text: "La proxémie fait partie de la communication {0}.", answers: [["non verbale", "non-verbale"]], hints: ["Elle concerne la distance et l'espace"], synonyms: [["corporelle", "nonverbale"]] },
+      { text: "L'étude de la distance sociale est associée à Edward T. {0}.", answers: [["Hall"]], hints: ["Son nom est cité dans la fiche"], synonyms: [] },
+      { text: "La bulle personnelle varie selon l'individu et son {0}.", answers: [["vécu"]], hints: ["Ses expériences et son histoire personnelle"], synonyms: [["expérience", "histoire"]] },
+      { text: "Les usages liés à la distance peuvent varier selon les pays, les cultures et les {0}.", answers: [["religions"]], hints: ["Elles peuvent influencer les habitudes de contact"], synonyms: [["croyances"]] },
+      { text: "La distance choisie s'adapte au contexte et au {0} que l'on veut transmettre.", answers: [["message"]], hints: ["Ce que l'on souhaite communiquer"], synonyms: [] },
+      { text: "Une distance mal adaptée ou mal interprétée peut créer un {0} dans la communication.", answers: [["bruit"]], hints: ["Cela perturbe la compréhension du message"], synonyms: [["malentendu", "quiproquo"]] }
+    ]
+  }
 };
 
 let lessons = [];
@@ -955,6 +1008,10 @@ function load(){
   const day3Index = lessons.findIndex(l => Number(l.day) === 3);
   if (day3Index === -1) lessons.push(starter3);
   else lessons[day3Index] = starter3;
+
+  const day4Index = lessons.findIndex(l => Number(l.day) === 4);
+  if (day4Index === -1) lessons.push(starter4);
+  else lessons[day4Index] = starter4;
 
   for(let d = 1; d <= 10; d++) {
     if(!lessons.some(x => Number(x.day) === d)) {
@@ -1026,7 +1083,7 @@ function openLesson(day){
  document.getElementById("lessonEyebrow").textContent="JOUR "+x.day;
  document.getElementById("lessonTitle").textContent=x.title;
  document.getElementById("lessonMeta").textContent=x.category;
- document.getElementById("examPracticeBtn").style.display = Number(day) === 3 ? "inline-block" : "none";
+ document.getElementById("examPracticeBtn").style.display = [3, 4].includes(Number(day)) ? "inline-block" : "none";
  const toggle=document.getElementById("summaryToggle");
  toggle.textContent="Résumé : désactivé";
  toggle.setAttribute("aria-pressed","false");
