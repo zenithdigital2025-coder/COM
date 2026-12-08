@@ -250,6 +250,24 @@ main{padding:34px clamp(18px,4vw,54px);max-width:1400px;width:100%;margin:auto}
 
 @media(max-width:760px){.app{grid-template-columns:1fr}aside{padding:13px 16px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0}.nav{display:flex;overflow:auto;gap:5px}.navlabel,.side-note{display:none}.nav button{white-space:nowrap;width:auto}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}main{padding-top:24px}}
 @media print{body{background:white;color:#111}.app{display:block}aside,.actions,.back,.toolbar,.footer,.btn,.quiz-controls,.card-quiz,.quiz-nav,.btn-aide,.btn-super-aide,.synonym-panel,.toast{display:none!important}main{padding:0}.panel,.day-card,.quiz-step{background:white;color:#111;border:0}.lesson-content p,.lesson-content li{color:#222}.lesson-content h3{color:#222}}
+#mockArea{margin-top:24px}.mock-q{padding:16px 0;border-bottom:1px solid var(--line)}.mock-q label{display:block;margin-bottom:8px}.mock-q input:not([type=radio]),.mock-q textarea,.mock-q select,#mockArea select{width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:9px;background:transparent;color:inherit;font:inherit}.mock-q textarea{min-height:100px;resize:vertical}.mock-q select option,#mockArea select option{color:#111}.mock-correction{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:8px;white-space:pre-wrap;line-height:1.5}.mock-section{margin-top:25px}.mock-q small{opacity:.75}.mock-q .mock-grade{max-width:160px}.mock-q fieldset{border:0;padding:0}.mock-q input[type=radio]{margin-right:8px}
+
+/* Feedback of mock exam */
+#mockArea .mock-q{border:1px solid transparent;border-bottom-color:var(--line);border-radius:14px;padding:16px 12px;margin:6px 0;transition:border-color .28s ease,background-color .28s ease,box-shadow .28s ease}
+#mockArea .mock-q[data-feedback="success"]{border-color:#48c78e;background:rgba(38,171,105,.09);box-shadow:0 0 0 2px rgba(72,199,142,.1)}
+#mockArea .mock-q[data-feedback="error"]{border-color:#ec777d;background:rgba(236,119,125,.075)}
+#mockArea .mock-q[data-feedback="review"]{border-color:#8ba8ed;background:rgba(139,168,237,.07)}
+#mockArea .mock-correction:not(.hidden){animation:mockReveal .3s ease both}
+#mockArea .mock-correction[data-feedback="success"]{border-color:#48c78e;background:rgba(38,171,105,.13)}
+#mockArea .mock-correction[data-feedback="error"]{border-color:#ec777d;background:rgba(236,119,125,.12)}
+#mockArea .mock-correction[data-feedback="review"]{border-color:#8ba8ed;background:rgba(139,168,237,.1)}
+#mockArea .mock-correction[data-feedback="success"]>strong{color:#52d99b}
+#mockArea .mock-correction[data-feedback="error"]>strong{color:#ff979d}
+#mockArea button{transition:background .22s ease,color .22s ease,border-color .22s ease,transform .15s ease,box-shadow .22s ease}
+#mockArea button:active{transform:scale(.97)}
+#mockArea .synonym-chip{animation:mockReveal .25s ease both}
+@keyframes mockReveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#mockArea *,#mockArea .mock-q{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -260,6 +278,7 @@ main{padding:34px clamp(18px,4vw,54px);max-width:1400px;width:100%;margin:auto}
   <nav class="nav">
     <button class="active" id="navHome" onclick="showHome()"><span>▦</span>Vue d'ensemble</button>
     <button onclick="showHome();document.getElementById('dayGrid').scrollIntoView({behavior:'smooth'})"><span>▤</span>Tous les cours</button>
+  <button id="navExam" onclick="showExam()"><span>▣</span>Examen blanc</button>
   </nav>
   <div class="side-note">Tes fiches sont enregistrées automatiquement dans ce navigateur. Pense à exporter une sauvegarde de temps en temps.</div>
 </aside>
@@ -273,7 +292,7 @@ main{padding:34px clamp(18px,4vw,54px);max-width:1400px;width:100%;margin:auto}
     </div>
     <div class="toolbar"><h2 id="gridTitle">Tes fiches de cours</h2><input class="search" id="search" placeholder="Rechercher un cours…" oninput="renderGrid()"></div>
     <div class="grid" id="dayGrid"></div>
-    <p class="notice">Les jours 6 à 10 sont des emplacements vides. Tu peux les remplir quand tu recevras tes prochains cours, ou ajouter d'autres journées.</p>
+    <p class="notice">Les jours 7 à 10 sont des emplacements vides. Tu peux les remplir quand tu recevras tes prochains cours, ou ajouter d'autres journées.</p>
   </section>
 
   <section id="lessonView" class="hidden">
@@ -360,6 +379,13 @@ main{padding:34px clamp(18px,4vw,54px);max-width:1400px;width:100%;margin:auto}
       </div>
       <p class="notice">Astuce : sépare les notions avec des titres et des listes pour faciliter la révision.</p>
     </div>
+  </section>
+  <section id="examView" class="hidden">
+    <button class="back" onclick="showHome()">← Retour aux fiches</button>
+    <div class="panel"><div class="eyebrow">Préparation à l'évaluation • J1 à J6</div>
+    <h1>Examen blanc</h1><p class="subtitle">Inspiré de la retranscription de ta prof. CNV : 17 points annoncés. Le reste du barème est indicatif.</p>
+    <div class="actions"><button class="btn primary" onclick="startMock('learn')">Apprendre avec aide</button><button class="btn" onclick="startMock('exam')">Examen sans aide</button><button class="btn" onclick="startMock('training')">Entraînement par thème</button><button class="btn" id="mockSoundToggle" aria-pressed="true" onclick="toggleMockSound()">🔊 Sons activés</button></div>
+    <div id="mockArea"></div></div>
   </section>
   <div class="footer">Carnet personnel • Enregistrement local dans ton navigateur</div>
 </main>
@@ -1074,6 +1100,7 @@ function renderGrid(){
 }
 
 function showHome(){
+ document.getElementById("examView").classList.add("hidden"); document.getElementById("navExam").classList.remove("active");
   soundSwipe(); vibClick();
   document.getElementById("homeView").classList.remove("hidden");
   document.getElementById("lessonView").classList.add("hidden");
@@ -1085,6 +1112,7 @@ function showHome(){
 }
 
 function openLesson(day){
+ document.getElementById("examView").classList.add("hidden"); document.getElementById("navExam").classList.remove("active");
  const x=lessons.find(a=>Number(a.day)===Number(day));if(!x)return;
  if(!x.body){soundClick();vibClick();editLesson(day);return;}
  soundClick(); vibClick();
@@ -1114,6 +1142,7 @@ function openLesson(day){
    JEU SCHEMA MYSTERE
    ============================================================ */
 function showGame(){
+ document.getElementById("examView").classList.add("hidden"); document.getElementById("navExam").classList.remove("active");
   soundSwipe(); vibClick();
   document.getElementById("homeView").classList.add("hidden");
   document.getElementById("lessonView").classList.add("hidden");
@@ -1205,6 +1234,7 @@ document.querySelectorAll(".hotspot").forEach(hotspot => {
    QUIZ
    ============================================================ */
 function openQuiz(day, tab){
+ document.getElementById("examView").classList.add("hidden"); document.getElementById("navExam").classList.remove("active");
   const bank = quizBank[Number(day)];
   if (!bank) { showToast("Pas de quiz pour ce jour.", "⚠️"); return; }
   soundSwipe(); vibClick();
@@ -1648,6 +1678,7 @@ function newLesson(){ soundClick(); vibClick(); editLesson(null); }
 function editCurrent(){ soundClick(); vibClick(); editLesson(currentDay); }
 
 function editLesson(day){
+ document.getElementById("examView").classList.add("hidden"); document.getElementById("navExam").classList.remove("active");
  editingDay=day;const x=day?lessons.find(a=>Number(a.day)===Number(day)):null;
  document.getElementById("homeView").classList.add("hidden");
  document.getElementById("lessonView").classList.add("hidden");
@@ -1690,6 +1721,207 @@ function exportData(){
 load();
 renderGrid();
 document.addEventListener('click', () => { getAudioCtx(); }, { once: true });
+
+const mockGroups = {
+"Schéma et définitions":[
+["gap","Le composant qui constitue la source de l'information est l’…",["émetteur"],"L’émetteur produit le message."],
+["gap","Le destinataire du message est le …",["récepteur"],"Le récepteur reçoit le message."],
+["gap","Le moyen par lequel passe le message est le …",["canal"],"Le canal est le moyen de transmission."],
+["gap","La réaction du récepteur indiquant qu’il a compris qu’on s’adresse à lui est le …",["feedback"],"Le feedback est la réaction du récepteur."],
+["gap","Le feedback approfondi, notamment par reformulation, est la …",["rétroaction"],"La rétroaction permet de vérifier ou d’affiner la compréhension."],
+["gap","Le contenu transmis de l’émetteur au récepteur est le …",["message"],"Le message est le contenu transmis."],
+["gap","Pour se comprendre, les interlocuteurs doivent partager un même …",["code"],"Un code commun permet de donner du sens au message."],
+["open","Reproduis le schéma de communication en indiquant les éléments et le sens des flèches.",3,"Émetteur → Message (via canal) → Récepteur ; feedback du récepteur vers l’émetteur ; rétroaction dans les deux sens selon le cours. Vérifie également le code commun."]
+],
+"Objectivité, subjectivité et bruit":[
+["open","Cite trois termes liés à l’objectivité et trois liés à la subjectivité.",3,"Objectif : factuel, chiffrable, vérifiable. Subjectif : sentiments, interprétation, propre à chacun, opinions, non vérifiable. 0,5 point par terme pertinent."],
+["open","Cite une compétence objective et une compétence subjective d’un agent de gardiennage.",2,"Objective : ponctualité (vérifiable). Subjective : empathie. 1 point par exemple pertinent."],
+["open","Définis la subjectivité du message et explique comment la réduire.",4,"Selon la prof : ensemble des bruits ou parasites pouvant entraver la bonne compréhension du message (2 pts). Être attentif aux différents éléments de la situation, notamment temporels, psychologiques ou environnementaux (2 pts)."],
+["tf","« Il est arrivé à 8 h 17 » est une observation objective si l’heure a été vérifiée.",true,"C’est un fait précis et vérifiable."],
+["tf","Un jugement personnel constitue toujours un fait objectif.",false,"Un jugement personnel relève de la subjectivité."],
+["tf","Le stress ou la fatigue peuvent perturber la compréhension du message.",true,"Ce sont des facteurs psychologiques susceptibles de créer du bruit."]
+],
+"Assertivité":[
+["open","Quel socle commun est nécessaire à l’affirmation de soi et à l’assertivité ? Quels verbes précis la prof associe-t-elle à chacune ?",0,"Socle : confiance en soi (selon la fiche J6). La retranscription ne donne pas les deux verbes attendus : je ne peux pas les confirmer. Vérifie ce couple exact dans tes feuilles de cours. Question non notée."],
+["open","Explique la différence entre affirmation agressive et attitude assertive.",3,"L’affirmation agressive impose son point de vue sans tenir compte d’autrui ; l’assertivité défend ses limites en respectant les droits de l’autre."],
+["tf","Être assertif signifie accepter toutes les demandes pour éviter le conflit.",false,"C’est plutôt de la soumission."],
+["tf","Une réponse assertive peut reconnaître la position de l’autre tout en maintenant la sienne.",true,"C’est le moment assertif du dialogue."],
+["tf","Le sarcasme est une forme de communication assertive.",false,"Dans le cours, il relève de la manipulation."]
+],
+"Verbal, non-verbal et proxémie":[
+["tf","La communication verbale repose sur un code partagé ; elle n’est pas forcément orale.",true,"La langue des signes ou un code conventionnel peuvent relever du verbal selon le cours."],
+["tf","Des bras croisés suffisent à prouver qu’une personne refuse de communiquer.",false,"Il faut croiser les indices et tenir compte du contexte."],
+["tf","La proxémie est identique dans toutes les cultures.",false,"Elle varie selon le vécu, la culture et le contexte."],
+["gap","La distance sociale entre émetteur et récepteur relève de la …",["proxémie"],"La proxémie fait partie du non-verbal."],
+["open","Explique en une ou deux phrases la différence entre verbal et non-verbal.",3,"Verbal : code partagé et décodage actif. Non-verbal : gestes, posture, distance, expressions ; souvent spontané, à interpréter avec prudence."],
+["open","Explique pourquoi il faut tenir compte du contexte pour interpréter un geste.",3,"Un même geste peut avoir plusieurs significations ; croiser plusieurs indices évite les interprétations abusives."]
+],
+"CNV — 17 points":[
+["open","Avec la CNV, la communication est-elle active ou passive ? Donne les deux raisons demandées par la prof.",3,"Active (1 pt) : prendre du recul sur ses émotions (1 pt) et réfléchir avant de parler pour mettre en œuvre les quatre piliers (1 pt)."],
+["open","Sans CNV, la communication est-elle active ou passive ? Pourquoi selon le cours ?",2,"Passive (1 pt) : on est soumis à ses émotions ou sentiments et on réagit à chaud (1 pt)."],
+["open","Cite les quatre piliers dans l’ordre.",4,"Observation, sentiment/émotion, besoin, demande. 1 point chacun."],
+["open","Explique complètement le pilier choisi : {pillar}.",3,"{pillarCorrection}"],
+["dialogue","{scenario}\nÉcris un dialogue complet en mettant les quatre piliers en évidence et souligne la réponse assertive (bouton Souligner).",5,"{dialogue}\nBarème d’entraînement : observation factuelle (1), sentiment nommé et justifié (1), besoin global et non action (1), demande constructive (1), réponse assertive identifiable et soulignée (1)."]
+]};
+const mockCases=[
+["Dans un magasin, un agent observe une peluche placée dans un sac puis un passage aux caisses sans paiement.","Agent [Observation] : Bonjour, j’ai observé le passage d’une peluche dans le sac puis le franchissement des caisses sans paiement.\nClient : Je suis pressé, j’ai oublié.\nAgent [Sentiment] : Je suis préoccupé car le paiement n’a pas été constaté.\nAgent [Besoin] : J’ai besoin de fiabilité et de respect des règles.\nClient : Je dois partir.\nAgent [Réponse assertive] : Je comprends votre urgence, néanmoins je dois éclaircir la situation.\nAgent [Demande] : Pourrions-nous vérifier ensemble à la caisse ?"],
+["Un visiteur se présente à l’entrée d’un site sans badge et explique qu’il est pressé.","Agent [Observation] : Bonjour, aucun badge n’a été présenté à l’entrée.\nAgent [Sentiment] : Je suis inquiet car l’autorisation n’a pas été vérifiée.\nAgent [Besoin] : J’ai besoin de sécurité.\nVisiteur : J’ai une réunion.\nAgent [Réponse assertive] : Je comprends votre urgence, néanmoins je dois respecter les consignes d’accès.\nAgent [Demande] : Pourrions-nous vérifier votre autorisation à l’accueil ?"],
+["Un collègue arrive avec quinze minutes de retard à deux reprises et vous devez attendre votre relève.","Agent [Observation] : Les deux dernières relèves prévues à 18 h ont commencé à 18 h 15.\nAgent [Sentiment] : Je suis contrarié car mon départ est décalé.\nAgent [Besoin] : J’ai besoin de prévisibilité et de respect.\nCollègue : Mon bus arrive tard.\nAgent [Réponse assertive] : Je comprends cette contrainte, néanmoins j’ai aussi besoin de pouvoir organiser ma fin de service.\nAgent [Demande] : Pourrions-nous chercher un horaire compatible avec nos contraintes ?"]
+];
+const mockPillars=[["Observation","Faits concrets, objectifs et vérifiables ; sans jugement, termes subjectifs ou mots accusateurs ; un problème à la fois."],["Sentiment","Nommer une émotion et expliquer pourquoi elle est ressentie ; éviter les accusations déguisées."],["Besoin","Identifier un besoin global et conceptuel lié à une valeur et au sentiment, sans imposer une action précise."],["Demande","Formuler une proposition claire et constructive, sans ordre ni chantage ; chercher un compromis et entendre la réponse."]];
+let mockVersion=-1,mockQuestions=[],mockMode="exam",mockDone=false;
+function showExam(){
+ for(const id of ["homeView","lessonView","gameView","quizOnlyView","editorView"])document.getElementById(id).classList.add("hidden");
+ document.getElementById("examView").classList.remove("hidden");
+ document.getElementById("navHome").classList.remove("active");
+ document.getElementById("navExam").classList.add("active");
+ if(!mockQuestions.length)startMock("learn");
+}
+function startMock(mode="exam",theme=""){
+ if(mockQuestions.length&&!mockDone&&document.querySelector("#mockArea input:not([type=radio]),#mockArea textarea") && [...document.querySelectorAll("#mockArea input:not([type=radio]),#mockArea textarea")].some(e=>e.value.trim())&&!confirm("Remplacer les réponses en cours ?"))return;
+ mockMode=mode;mockDone=false;mockVersion++;
+ const names=Object.keys(mockGroups);
+ if(mode==="training"&&!theme)theme=names[0];
+ let groups=mode==="training"?[theme]:names;
+ mockQuestions=[];
+ for(const group of groups){
+ let items=mockGroups[group];
+ if(mode!=="training"&&group==="Schéma et définitions"){const gaps=items.slice(0,7);items=[...Array.from({length:4},(_,i)=>gaps[(mockVersion+i)%7]),items[7]];}
+ if(mode!=="training"&&group==="Verbal, non-verbal et proxémie"){items=[...items.slice(0,4),items[4+mockVersion%2]];}
+ const c=mockCases[mockVersion%mockCases.length],p=mockPillars[mockVersion%mockPillars.length];
+ for(const item of items){let [type,q,a,cor]=item;mockQuestions.push({group,type,q:q.replace("{scenario}",c[0]).replace("{pillar}",p[0]),a,cor:cor.replace("{dialogue}",c[1]).replace("{pillarCorrection}",p[1]),points:type==="gap"||type==="tf"?1:a});}
+ }
+ const area=document.getElementById("mockArea");
+ let html='<p><strong>'+ (mode==="exam"?"Version "+(mockVersion+1)+" • sans aide avant correction":mode==="learn"?"Apprentissage • aide et correction à chaque question":"Entraînement ciblé • aide et correction immédiate")+'</strong></p>';
+ if(mode==="training")html+='<label>Thème <select onchange="startMock(\'training\',this.value)">'+names.map(n=>'<option '+(n===theme?'selected':'')+'>'+esc(n)+'</option>').join("")+'</select></label>';
+ html+='<p id="mockProgress" aria-live="polite"></p>';
+ let prior="";
+ mockQuestions.forEach((q,i)=>{
+ if(q.group!==prior){html+='<h3 class="mock-section">'+esc(q.group)+'</h3>';prior=q.group;}
+ html+='<div class="mock-q" id="mockCard'+i+'"><label for="mock'+i+'"><strong>'+(i+1)+'. '+esc(q.q).replace(/\n/g,"<br>")+'</strong> <small>('+q.points+' pt'+(q.points>1?'s':'')+')</small></label>';
+ if(q.type==="gap")html+='<input id="mock'+i+'" autocomplete="off" placeholder="Mot manquant">';
+ else if(q.type==="tf")html+='<fieldset><label><input name="mock'+i+'" type="radio" value="true">Vrai</label><label><input name="mock'+i+'" type="radio" value="false">Faux</label></fieldset>';
+ else if(q.type==="dialogue")html+='<div class="actions"><button class="btn" type="button" onclick="mockUnderline('+i+')">Souligner la sélection</button></div><textarea id="mock'+i+'" placeholder="[Observation] ...\n[Sentiment] ...\n[Besoin] ...\n[Demande] ..."></textarea><small>La sélection est encadrée de __ pour afficher le soulignement à la correction.</small>';
+ else html+='<textarea id="mock'+i+'" placeholder="Ta réponse avec tes mots…"></textarea>';
+ if(mode!=="exam")html+='<div class="actions" style="margin-top:10px"><button type="button" class="btn primary" onclick="correctMockOne('+i+')">Vérifier</button><button type="button" class="btn-aide" onclick="mockHint('+i+',1)">💡 Aide</button><button type="button" class="btn-super-aide" onclick="mockHint('+i+',2)">⭐ Super aide</button><button type="button" class="btn" onclick="mockRetry('+i+')">Réessayer</button></div><div class="mock-correction hidden" id="mockHint'+i+'" aria-live="polite"></div>';
+ html+='<div class="mock-correction hidden" aria-live="polite" id="mockCor'+i+'"></div></div>';
+ });
+ html+='<div class="actions" style="margin-top:18px"><button id="mockSubmit" class="btn primary" onclick="correctMock()">Terminer et corriger</button></div><div id="mockScore" aria-live="polite"></div>';
+ area.innerHTML=html;area.oninput=(event)=>{
+ const card=event.target.closest(".mock-q");
+ if(card&&!mockDone&&!event.target.classList.contains("mock-grade")){
+  const i=Number(card.id.slice(8)),q=mockQuestions[i];
+  if(q&&q.checked&&mockAnswer(i)!==q.lastAnswer){q.checked=false;q.earned=0;mockFeedback(i,"");document.getElementById("mockCor"+i).classList.add("hidden");mockScore();}
+ }
+ mockProgress();
+};mockProgress();
+}
+function mockAnswer(i){const q=mockQuestions[i];return q.type==="tf"?(document.querySelector('input[name="mock'+i+'"]:checked')?.value||""):document.getElementById("mock"+i).value;}
+function mockProgress(){if(mockDone)return;document.getElementById("mockProgress").textContent=mockQuestions.filter((q,i)=>mockAnswer(i).trim()).length+" / "+mockQuestions.length+" réponses renseignées";}
+function mockUnderline(i){let t=document.getElementById("mock"+i);if(t.selectionStart===t.selectionEnd){t.focus();return;}t.setRangeText("__"+t.value.slice(t.selectionStart,t.selectionEnd)+"__",t.selectionStart,t.selectionEnd,"select");t.focus();mockProgress();}
+function mockNorm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().replace(/[.!?]$/,"");}
+const mockWordChoices={
+ "émetteur":["récepteur","interlocuteur","canal","messager"],
+ "récepteur":["émetteur","intermédiaire","observateur","canal"],
+ "canal":["code","message","support de réponse","feedback"],
+ "feedback":["rétroaction","message","code","canal"],
+ "rétroaction":["feedback","réception","transmission","encodage"],
+ "message":["canal","code","feedback","bruit"],
+ "code":["canal","message","signal","feedback"],
+ "proxémie":["gestuelle","posture","mimique","paralangage"]
+};
+function mockPickWord(i,j){
+ if(mockDone||mockMode==="exam")return;
+ const q=mockQuestions[i];
+ if(!q.wordChoices||!q.wordChoices[j])return;
+ const input=document.getElementById("mock"+i);
+ input.value=q.wordChoices[j];
+ mockProgress();correctMockOne(i);
+}
+function mockFeedback(i,state){
+ const card=document.getElementById("mockCard"+i),cor=document.getElementById("mockCor"+i);
+ if(card)card.setAttribute("data-feedback",state);
+ if(cor)cor.setAttribute("data-feedback",state);
+}
+let mockSoundEnabled=true;
+function mockSound(kind){
+ if(!mockSoundEnabled)return;
+ try{if(kind==="success")soundSuccess();else if(kind==="error")soundError();else if(kind==="complete")soundComplete();else if(kind==="hint")soundToggle();else soundClick();}catch(e){/* audio unavailable */}
+}
+function toggleMockSound(){
+ mockSoundEnabled=!mockSoundEnabled;
+ const b=document.getElementById("mockSoundToggle");b.textContent=mockSoundEnabled?"🔊 Sons activés":"🔇 Sons désactivés";b.setAttribute("aria-pressed",String(mockSoundEnabled));if(mockSoundEnabled)mockSound("click");
+}
+function mockHint(i,level){
+ if(mockMode==="exam"||mockDone)return;
+ const q=mockQuestions[i], box=document.getElementById("mockHint"+i);
+ q.assisted=true;mockSound("hint");
+ let hint;
+ if(q.type==="gap"){
+ const w=q.a[0];
+ if(level===2){
+  if(!q.wordChoices){
+   q.wordChoices=[w,...(mockWordChoices[w]||["message","canal","code","feedback"]).filter(v=>!q.a.some(a=>mockNorm(a)===mockNorm(v)))];
+   for(let j=q.wordChoices.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[q.wordChoices[j],q.wordChoices[k]]=[q.wordChoices[k],q.wordChoices[j]];}
+  }
+  box.innerHTML='<strong>⭐ Super aide : choisis le terme exact parmi les mots proches.</strong><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">'+q.wordChoices.map((v,j)=>'<button type="button" class="synonym-chip" onclick="mockPickWord('+i+','+j+')">'+esc(v)+'</button>').join("")+'</div>';
+  box.classList.remove("hidden");return;
+ }
+ hint="Le mot commence par « "+w.slice(0,1)+" » et contient "+w.length+" caractères.";
+ }else if(q.type==="tf"){
+ hint=level===1?"Réfléchis à la définition du cours et aux mots absolus comme « toujours » ou « suffit ».":q.cor;
+ }else if(q.type==="dialogue"){
+ hint=level===1?"Sépare les faits, l’émotion, le besoin et la demande ; reconnais le point de vue de l’autre avant de maintenir ta position.":"[Observation] Je constate…\n[Sentiment] Je ressens… parce que…\n[Besoin] J’ai besoin de… (valeur générale)\n[Réponse assertive] Je comprends…, néanmoins…\n[Demande] Pourrions-nous… ?";
+ }else{
+ const t=q.q.toLowerCase();
+ if(t.includes("schéma"))hint="Pense à la source, au contenu, au moyen de transmission, au destinataire et aux réactions en retour.";
+ else if(t.includes("trois termes"))hint="Distingue les faits mesurables des ressentis personnels.";
+ else if(t.includes("compétence objective"))hint="Une compétence vérifiable et une qualité relationnelle.";
+ else if(t.includes("subjectivité du message"))hint="Pense aux parasites qui gênent la compréhension et aux conditions de l’échange.";
+ else if(t.includes("socle commun"))hint="Réfléchis à la capacité de croire en soi. Les verbes exacts restent à vérifier dans tes feuilles.";
+ else if(t.includes("agressive"))hint="Compare le respect des besoins de l’autre dans les deux attitudes.";
+ else if(t.includes("verbal et non-verbal"))hint="Compare le code partagé et les signaux du corps.";
+ else if(t.includes("geste"))hint="Un même signal peut avoir plusieurs significations.";
+ else if(t.includes("deux raisons"))hint="Il y a un effort émotionnel puis un effort de réflexion avant de parler.";
+ else if(t.includes("sans cnv"))hint="Qu’est-ce qui dirige la réaction à chaud ?";
+ else if(t.includes("quatre piliers"))hint="Initiales : O – S – B – D.";
+ else if(t.includes("pilier choisi"))hint="Explique l’objectif du pilier, ce qu’il faut faire et les erreurs à éviter.";
+ else hint="Identifie la notion précise et donne une explication avec tes mots.";
+ if(level===2)hint=q.cor;
+ }
+ box.textContent=(level===1?"💡 Indice : ":"⭐ Super aide : ")+hint;box.classList.remove("hidden");
+}
+function mockRetry(i){
+ if(mockDone||mockMode==="exam")return;
+ const q=mockQuestions[i];q.earned=0;q.checked=false;q.wordChoices=null;mockFeedback(i,"");mockSound("click");
+ if(q.type==="tf")document.querySelectorAll('input[name="mock'+i+'"]').forEach(e=>e.checked=false);
+ else document.getElementById("mock"+i).value="";
+ document.getElementById("mockCor"+i).classList.add("hidden");document.getElementById("mockHint"+i).classList.add("hidden");mockProgress();mockScore();
+}
+function correctMockOne(i,final=false){
+ if(!final&&(mockDone||mockMode==="exam"))return;
+ const q=mockQuestions[i],a=mockAnswer(i),c=document.getElementById("mockCor"+i);
+ if(!final&&!a.trim()){mockFeedback(i,"review");mockSound("click");c.textContent="Écris ou sélectionne une réponse avant de vérifier. Tu peux utiliser Aide ou Super aide.";c.classList.remove("hidden");return;}
+ if(final&&q.checked)return;
+ const auto=q.type==="gap"||q.type==="tf";
+ const ok=q.type==="gap"?q.a.some(v=>mockNorm(v)===mockNorm(a)):String(q.a)===a;
+ q.earned=auto?(ok?1:0):0;q.checked=true;q.lastAnswer=a;
+ mockFeedback(i,auto?(ok?"success":"error"):"review");
+ if(!final)mockSound(auto?(ok?"success":"error"):"click");
+ c.classList.remove("hidden");
+ const ans=esc(a||"(vide)").replace(/__(.*?)__/gs,"<u>$1</u>");
+ c.innerHTML='<strong>'+(auto?(ok?"✓ Correct":"✗ À revoir"):"Correction indicative — compare avec ta réponse")+'</strong><br>'+ (auto?"":"Ta réponse : "+ans+"<br>") +esc(q.cor).replace(/\n/g,"<br>");
+ if(!auto&&q.points>0)c.innerHTML+='<br><label>Auto-évaluation : <select class="mock-grade" onchange="mockQuestions['+i+'].earned=Number(this.value);mockScore()">'+Array.from({length:q.points*2+1},(_,n)=>'<option value="'+n/2+'">'+n/2+' / '+q.points+'</option>').join("")+'</select></label>';
+ mockScore();
+}
+function correctMock(){
+ if(mockDone)return;
+ if(mockQuestions.some((q,i)=>!mockAnswer(i).trim())&&!confirm("Des réponses sont vides. Corriger quand même ?"))return;
+ mockQuestions.forEach((q,i)=>{if(q.lastAnswer!==mockAnswer(i))q.checked=false;correctMockOne(i,true);});
+ mockDone=true;
+ document.querySelectorAll("#mockArea input,#mockArea textarea").forEach(e=>e.disabled=true);document.getElementById("mockSubmit").disabled=true;mockScore();mockSound("complete");
+}
+function mockScore(){let total=mockQuestions.reduce((s,q)=>s+q.points,0),score=mockQuestions.reduce((s,q)=>s+(q.earned||0),0);let cnv=mockQuestions.filter(q=>q.group.startsWith("CNV"));document.getElementById("mockScore").innerHTML='<h3>'+(mockDone?'Résultat':'Progression notée')+' : '+score+' / '+total+' ('+Math.round(score/total*100)+' %)</h3><p>Les réponses ouvertes sont notées par toi à partir du corrigé. Objectif personnel : 80 %. '+(mockMode!=="exam"?'Mode apprentissage : les aides et les nouvelles tentatives sont autorisées.':'')+'</p>'+(cnv.length?'<p>CNV : '+cnv.reduce((s,q)=>s+(q.earned||0),0)+' / 17</p>':'');}
 </script>
 </body>
 </html>
